@@ -15,7 +15,10 @@ public class Specialty {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String nome;
-    private String descricao;
-    public Specialty(String nome, String descricao) { this.nome = nome; this.descricao = descricao; }
+    private String name;
+    private String description;
+    public Specialty(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
 }

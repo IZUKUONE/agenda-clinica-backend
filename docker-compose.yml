@@ -1,3 +1,4 @@
+# Desenvolvimento local: só o banco. A API roda com .\mvnw spring-boot:run
 services:
   db:
     image: postgres:16
@@ -5,4 +6,9 @@ services:
       POSTGRES_DB: agendaclinica
       POSTGRES_USER: agenda
       POSTGRES_PASSWORD: agenda
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5433:5432"]   # só acessível da sua máquina
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # os dados sobrevivem a "docker compose down"
+
+volumes:
+  pgdata:

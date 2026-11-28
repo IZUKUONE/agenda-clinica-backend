@@ -15,6 +15,6 @@ public class HealthInsurance {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String nome;
-    public HealthInsurance(String nome) { this.nome = nome; }
+    private String name;
+    public HealthInsurance(String name) { this.name = name; }
 }
