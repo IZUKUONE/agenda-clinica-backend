@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Rota simples para o health check da hospedagem (Render, Railway, Fly etc.). */
 @RestController
 @RequestMapping("/api/health")
 public class HealthController {

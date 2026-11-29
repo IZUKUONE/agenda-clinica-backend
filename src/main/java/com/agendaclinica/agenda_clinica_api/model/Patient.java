@@ -18,15 +18,13 @@ public class Patient {
     @Column(nullable = false)
     private String name;
 
-    // Colunas novas ficam nullable no banco só para o ddl-auto=update não falhar em bases antigas;
-    // a obrigatoriedade é validada no cadastro.
     @Column(unique = true)
-    private String cpf;          // somente dígitos
+    private String cpf;
 
     @Column(unique = true)
-    private String email;        // minúsculo
+    private String email;
 
-    private String phone;        // somente dígitos (com DDD)
+    private String phone;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
@@ -37,7 +35,6 @@ public class Patient {
     @Column(name = "session_token", unique = true)
     private String sessionToken;
 
-    // Quando o token deixa de valer; nulo = sem sessão ativa (força novo login).
     @Column(name = "session_expires_at")
     private Instant sessionExpiresAt;
 }

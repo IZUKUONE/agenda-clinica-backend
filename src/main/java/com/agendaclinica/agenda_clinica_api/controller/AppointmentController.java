@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Todas as rotas exigem "Authorization: Bearer <token>" e só enxergam as consultas do próprio paciente. */
 @RestController
 @RequestMapping("/api/appointments")
 @RequiredArgsConstructor

@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Devolve erros como { "status": 409, "message": "..." }, em português, para o front exibir. */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -23,13 +22,11 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(ex.getStatusCode()).body(new ApiError(ex.getStatusCode().value(), message));
     }
 
-    /** Duas pessoas reservando o mesmo horário ao mesmo tempo (@Version do TimeSlot). */
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<ApiError> handleConflict(Exception ex) {
         return build(HttpStatus.CONFLICT, "Esse horário acabou de ser ocupado. Escolha outro horário.");
     }
 
-    /** Violação de unicidade que escapou das checagens (ex.: dois cadastros simultâneos com o mesmo e-mail). */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleIntegrity(Exception ex) {
         return build(HttpStatus.CONFLICT, "Esses dados já estão cadastrados ou foram alterados. Tente novamente.");

@@ -19,14 +19,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Mantém a agenda sempre aberta para os próximos dias.
- * Sem isso, os horários criados no cadastro inicial acabam em ~30 dias e a busca fica vazia.
- *
- * Para cada médico que já tem horários, repete o padrão de horários (dias úteis) depois do último
- * dia existente, até hoje + app.slots.horizon-days. Não mexe em médicos sem horários nem em dias já criados.
- * Desligue com app.slots.auto-renew=false se a agenda for gerenciada de outra forma.
- */
 @Slf4j
 @Component
 public class SlotRenewalJob {
@@ -47,7 +39,6 @@ public class SlotRenewalJob {
         this.tx = new TransactionTemplate(tm);
     }
 
-    /** Ao iniciar (depois dos seeds) e todo dia de madrugada. */
     @EventListener(ApplicationReadyEvent.class)
     @Scheduled(cron = "0 30 3 * * *")
     public void renew() {

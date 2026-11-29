@@ -22,7 +22,6 @@ public class Appointment {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Doctor doctor;
 
-    /** Horário reservado. Fica nulo quando a consulta é cancelada (o horário volta a ficar livre). */
     @ManyToOne(fetch = FetchType.LAZY)
     private TimeSlot slot;
 
@@ -37,7 +36,6 @@ public class Appointment {
     @Column(nullable = false)
     private AppointmentStatus status;
 
-    // Data e hora ficam copiadas aqui para o histórico não depender do slot.
     @Column(name = "appointment_date", nullable = false)
     private LocalDate appointmentDate;
 
@@ -48,7 +46,6 @@ public class Appointment {
         return LocalDateTime.of(appointmentDate, appointmentTime).isBefore(now);
     }
 
-    /** Consulta ativa cuja data já passou é tratada como concluída, sem precisar de job agendado. */
     public AppointmentStatus statusAt(LocalDateTime now) {
         if (status.isActive() && hasPassed(now)) return AppointmentStatus.COMPLETED;
         return status;

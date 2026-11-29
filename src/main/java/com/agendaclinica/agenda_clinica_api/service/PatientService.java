@@ -29,7 +29,6 @@ public class PatientService {
     private final PasswordHasher hasher;
     private final SecureRandom random = new SecureRandom();
 
-    /** Validade da sessão em horas (padrão 7 dias). Configure com app.session.ttl-hours. */
     @Value("${app.session.ttl-hours:168}")
     private long sessionTtlHours = 168;
 
@@ -89,7 +88,6 @@ public class PatientService {
         return PatientDTO.from(authenticate(authorization));
     }
 
-    /** Id do paciente dono do token "Authorization: Bearer ..."; 401 se ausente ou inválido. */
     @Transactional(readOnly = true)
     public Long requirePatientId(String authorization) {
         return authenticate(authorization).getId();

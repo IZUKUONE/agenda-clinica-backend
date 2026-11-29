@@ -26,7 +26,6 @@ public class DoctorDataLoader {
                                   SpecialtyRepository specialties,
                                   @Value("${app.seed.demo-catalog:true}") boolean enabled) {
         return args -> {
-            // Médicos e unidades de demonstração. Desligue com app.seed.demo-catalog=false quando tiver dados reais.
             if (!enabled || doctors.count() > 0) return;
 
             Map<String, HealthInsurance> ins = insurances.findAll().stream()

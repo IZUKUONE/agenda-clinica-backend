@@ -9,7 +9,6 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/** Hash de senha com PBKDF2-HMAC-SHA256 (JDK puro, sem dependências extras). Formato: iterações:salt:hash. */
 @Component
 public class PasswordHasher {
 

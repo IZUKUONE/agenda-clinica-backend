@@ -8,10 +8,6 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Limitador de tentativas simples, em memória (janela fixa por chave).
- * Funciona bem para uma única instância da API; com várias instâncias, cada uma conta separado.
- */
 @Component
 public class RateLimiter {
 
@@ -21,7 +17,6 @@ public class RateLimiter {
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
 
-    /** Lança 429 se a chave já atingiu o máximo dentro da janela. */
     public void requireNotBlocked(String key, int max, Duration window) {
         Window w = windows.get(key);
         if (w != null && System.currentTimeMillis() - w.start() < window.toMillis() && w.count() >= max) {
@@ -30,7 +25,6 @@ public class RateLimiter {
         }
     }
 
-    /** Conta uma ocorrência para a chave (reinicia a janela se ela já expirou). */
     public void record(String key, Duration window) {
         long now = System.currentTimeMillis();
         long windowMs = window.toMillis();

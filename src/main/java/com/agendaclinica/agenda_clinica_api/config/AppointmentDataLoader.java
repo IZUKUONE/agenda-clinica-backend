@@ -14,12 +14,6 @@ import java.time.LocalTime;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Dados de demonstração iguais ao design: a paciente Marlene, duas consultas futuras
- * (Cardiologia presencial e Clínica Geral por teleconsulta) e duas anteriores (concluída e cancelada).
- * Roda uma única vez (só se ainda não houver paciente) e SOMENTE com app.seed.demo-patient=true
- * (desligado por padrão: em produção não cria paciente fictícia).
- */
 @Configuration
 public class AppointmentDataLoader {
 
@@ -46,7 +40,6 @@ public class AppointmentDataLoader {
             Map<String, ClinicUnit> unitByName = units.findAll().stream()
                     .collect(Collectors.toMap(ClinicUnit::getName, u -> u));
 
-            // Profissionais que só aparecem no histórico (sem agenda aberta, por isso não entram na busca).
             Doctor marina = doctors.save(historicDoctor("Dra. Marina Souza", "CRM-SP 131.274",
                     spec.get("Oftalmologia"), unitByName.get("Clínica Vida"), ins.get("Unimed")));
             Doctor pedro = doctors.save(historicDoctor("Dr. Pedro Almeida", "CRM-SP 149.350",
@@ -54,13 +47,11 @@ public class AppointmentDataLoader {
 
             LocalDate today = LocalDate.now();
 
-            // Futuras: reservam um horário real da agenda.
             book(appointments, slots, marlene, byCrm.get("CRM-SP 145.892"), nextWeekday(today.plusDays(3)),
                     "09:00", AppointmentType.IN_PERSON, ins.get("Unimed"), AppointmentStatus.CONFIRMED);
             book(appointments, slots, marlene, byCrm.get("CRM-SP 152.608"), nextWeekday(today.plusDays(12)),
                     "14:00", AppointmentType.TELEHEALTH, ins.get("Amil"), AppointmentStatus.SCHEDULED);
 
-            // Anteriores: só histórico.
             history(appointments, marlene, marina, today.minusDays(4), "10:30",
                     AppointmentType.IN_PERSON, ins.get("Unimed"), AppointmentStatus.COMPLETED);
             history(appointments, marlene, pedro, today.minusDays(8), "15:00",

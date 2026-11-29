@@ -29,7 +29,6 @@ public class PatientController {
     private final PatientService service;
     private final RateLimiter limiter;
 
-    /** Cadastro: cria a conta e já devolve o token de sessão. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {

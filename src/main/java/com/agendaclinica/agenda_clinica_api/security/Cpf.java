@@ -8,7 +8,6 @@ public final class Cpf {
         return s == null ? "" : s.replaceAll("\\D", "");
     }
 
-    /** Valida os dígitos verificadores do CPF (aceita com ou sem máscara). */
     public static boolean isValid(String raw) {
         String cpf = digits(raw);
         if (cpf.length() != 11 || cpf.chars().distinct().count() == 1) return false;

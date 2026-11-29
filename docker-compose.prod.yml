@@ -1,5 +1,3 @@
-# Produção em uma VPS: banco + API. Use com:  docker compose -f docker-compose.prod.yml --env-file .env up -d --build
-# O front (Next.js) pode ficar na Vercel ou em outro contêiner; veja DEPLOY.md.
 services:
   db:
     image: postgres:16
@@ -15,7 +13,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    # sem "ports": o banco NÃO fica exposto na internet
 
   api:
     build: .
@@ -31,7 +28,7 @@ services:
       APP_SEED_DEMO_CATALOG: ${APP_SEED_DEMO_CATALOG:-true}
       APP_SEED_DEMO_PATIENT: "false"
     ports:
-      - "127.0.0.1:8080:8080"   # exponha via proxy HTTPS (Caddy/Nginx), não direto
+      - "127.0.0.1:8080:8080"
 
 volumes:
   pgdata:

@@ -72,10 +72,6 @@ public class AppointmentService {
         return AppointmentDTO.from(appointmentRepository.save(a), LocalDateTime.now());
     }
 
-    /**
-     * Remarcar numa única transação: o novo horário é reservado primeiro; se estiver ocupado,
-     * nada muda e a consulta atual é mantida. Só depois o horário antigo é liberado.
-     */
     @Transactional
     public AppointmentDTO reschedule(Long patientId, Long id, RescheduleRequest req) {
         Appointment a = findOwned(patientId, id);
@@ -116,8 +112,6 @@ public class AppointmentService {
         return AppointmentDTO.from(appointmentRepository.save(a), LocalDateTime.now());
     }
 
-    // ---- helpers ----
-
     private void reserve(TimeSlot slot) {
         if (slot.isBooked()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, SLOT_TAKEN);
@@ -126,7 +120,6 @@ public class AppointmentService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Esse horário já passou. Escolha outro horário.");
         }
         slot.setBooked(true);
-        // saveAndFlush: se outra pessoa reservou ao mesmo tempo, o @Version falha aqui (vira 409).
         slotRepository.saveAndFlush(slot);
     }
 
