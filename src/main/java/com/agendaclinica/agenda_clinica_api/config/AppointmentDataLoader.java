@@ -40,16 +40,16 @@ public class AppointmentDataLoader {
             Map<String, ClinicUnit> unitByName = units.findAll().stream()
                     .collect(Collectors.toMap(ClinicUnit::getName, u -> u));
 
-            Doctor marina = doctors.save(historicDoctor("Dra. Marina Souza", "CRM-SP 131.274",
+            Doctor marina = doctors.save(historicDoctor("Dra. Marina Souza", "CRM-PE 131.274",
                     spec.get("Oftalmologia"), unitByName.get("Clínica Vida"), ins.get("Unimed")));
-            Doctor pedro = doctors.save(historicDoctor("Dr. Pedro Almeida", "CRM-SP 149.350",
-                    spec.get("Dermatologia"), unitByName.get("Centro Médico Paulista"), ins.get("Unimed")));
+            Doctor pedro = doctors.save(historicDoctor("Dr. Pedro Almeida", "CRM-PE 149.350",
+                    spec.get("Dermatologia"), unitByName.get("Centro Médico do Vale"), ins.get("Unimed")));
 
             LocalDate today = LocalDate.now();
 
-            book(appointments, slots, marlene, byCrm.get("CRM-SP 145.892"), nextWeekday(today.plusDays(3)),
+            book(appointments, slots, marlene, byCrm.get("CRM-PE 145.892"), nextWeekday(today.plusDays(3)),
                     "09:00", AppointmentType.IN_PERSON, ins.get("Unimed"), AppointmentStatus.CONFIRMED);
-            book(appointments, slots, marlene, byCrm.get("CRM-SP 152.608"), nextWeekday(today.plusDays(12)),
+            book(appointments, slots, marlene, byCrm.get("CRM-PE 152.608"), nextWeekday(today.plusDays(12)),
                     "14:00", AppointmentType.TELEHEALTH, ins.get("Amil"), AppointmentStatus.SCHEDULED);
 
             history(appointments, marlene, marina, today.minusDays(4), "10:30",
