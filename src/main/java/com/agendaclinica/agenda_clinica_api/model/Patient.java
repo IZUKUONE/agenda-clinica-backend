@@ -1,5 +1,7 @@
 package com.agendaclinica.agenda_clinica_api.model;
 
+import com.agendaclinica.agenda_clinica_api.security.EncryptedLocalDateConverter;
+import com.agendaclinica.agenda_clinica_api.security.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,18 +17,26 @@ public class Patient {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
+    @Convert(converter = EncryptedStringConverter.class)
     private String name;
 
-    @Column(unique = true)
-    private String cpf;
+    @Column(name = "cpf_hash", unique = true, length = 64)
+    private String cpfHash;
 
-    @Column(unique = true)
+    @Column(name = "email_hash", unique = true, length = 64)
+    private String emailHash;
+
+    @Column(columnDefinition = "text")
+    @Convert(converter = EncryptedStringConverter.class)
     private String email;
 
+    @Column(columnDefinition = "text")
+    @Convert(converter = EncryptedStringConverter.class)
     private String phone;
 
-    @Column(name = "birth_date")
+    @Column(name = "birth_date_enc", columnDefinition = "text")
+    @Convert(converter = EncryptedLocalDateConverter.class)
     private LocalDate birthDate;
 
     @Column(name = "password_hash")

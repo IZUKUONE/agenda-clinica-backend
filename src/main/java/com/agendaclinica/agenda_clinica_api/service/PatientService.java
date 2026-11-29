@@ -7,6 +7,7 @@ import com.agendaclinica.agenda_clinica_api.dto.RegisterRequest;
 import com.agendaclinica.agenda_clinica_api.model.Patient;
 import com.agendaclinica.agenda_clinica_api.repository.PatientRepository;
 import com.agendaclinica.agenda_clinica_api.security.Cpf;
+import com.agendaclinica.agenda_clinica_api.security.DataProtector;
 import com.agendaclinica.agenda_clinica_api.security.PasswordHasher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +28,7 @@ public class PatientService {
 
     private final PatientRepository repository;
     private final PasswordHasher hasher;
+    private final DataProtector protector;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${app.session.ttl-hours:168}")
@@ -38,8 +40,8 @@ public class PatientService {
         if (name.length() < 3 || !name.contains(" ")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe seu nome completo.");
         }
-        if (!Cpf.isValid(req.cpf())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF inválido. Confira os números.");
+        if (!Cpf.hasValidFormat(req.cpf())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF inválido. Informe os 11 números.");
         }
         String phone = req.phone().replaceAll("\\D", "");
         if (phone.length() < 10 || phone.length() > 11) {
@@ -47,36 +49,39 @@ public class PatientService {
         }
         String cpf = Cpf.digits(req.cpf());
         String email = req.email().trim().toLowerCase(Locale.ROOT);
-        if (repository.existsByEmail(email)) {
+        String emailHash = protector.hash(email);
+        String cpfHash = protector.hash(cpf);
+        if (repository.existsByEmailHash(emailHash)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma conta com este e-mail. Use Entrar.");
         }
-        if (repository.existsByCpf(cpf)) {
+        if (repository.existsByCpfHash(cpfHash)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma conta com este CPF. Use Entrar.");
         }
 
         Patient p = new Patient();
         p.setName(name);
-        p.setCpf(cpf);
+        p.setCpfHash(cpfHash);
+        p.setEmailHash(emailHash);
         p.setEmail(email);
         p.setPhone(phone);
         p.setBirthDate(req.birthDate());
         p.setPasswordHash(hasher.hash(req.password()));
-        startSession(p);
-        return new AuthResponse(p.getSessionToken(), PatientDTO.from(repository.save(p)));
+        String token = startSession(p);
+        return new AuthResponse(token, PatientDTO.from(repository.save(p)));
     }
 
     @Transactional
     public AuthResponse login(LoginRequest req) {
-        Patient p = repository.findByEmail(req.email().trim().toLowerCase(Locale.ROOT))
+        Patient p = repository.findByEmailHash(protector.hash(req.email().trim().toLowerCase(Locale.ROOT)))
                 .filter(x -> hasher.matches(req.password(), x.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha incorretos."));
-        startSession(p);
-        return new AuthResponse(p.getSessionToken(), PatientDTO.from(repository.save(p)));
+        String token = startSession(p);
+        return new AuthResponse(token, PatientDTO.from(repository.save(p)));
     }
 
     @Transactional
     public void logout(String authorization) {
-        repository.findBySessionToken(bearer(authorization)).ifPresent(p -> {
+        repository.findBySessionToken(DataProtector.sha256(bearer(authorization))).ifPresent(p -> {
             p.setSessionToken(null);
             p.setSessionExpiresAt(null);
             repository.save(p);
@@ -98,7 +103,7 @@ public class PatientService {
         if (token.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Entre na sua conta para continuar.");
         }
-        return repository.findBySessionToken(token)
+        return repository.findBySessionToken(DataProtector.sha256(token))
                 .filter(this::sessionActive)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sua sessão expirou. Entre novamente."));
     }
@@ -108,9 +113,11 @@ public class PatientService {
         return authorization.substring(7).trim();
     }
 
-    private void startSession(Patient p) {
-        p.setSessionToken(newToken());
+    private String startSession(Patient p) {
+        String token = newToken();
+        p.setSessionToken(DataProtector.sha256(token));
         p.setSessionExpiresAt(Instant.now().plus(Duration.ofHours(sessionTtlHours)));
+        return token;
     }
 
     private boolean sessionActive(Patient p) {

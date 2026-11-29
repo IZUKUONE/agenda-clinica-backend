@@ -8,16 +8,7 @@ public final class Cpf {
         return s == null ? "" : s.replaceAll("\\D", "");
     }
 
-    public static boolean isValid(String raw) {
-        String cpf = digits(raw);
-        if (cpf.length() != 11 || cpf.chars().distinct().count() == 1) return false;
-        return check(cpf, 9) == cpf.charAt(9) - '0' && check(cpf, 10) == cpf.charAt(10) - '0';
-    }
-
-    private static int check(String cpf, int len) {
-        int sum = 0;
-        for (int i = 0; i < len; i++) sum += (cpf.charAt(i) - '0') * (len + 1 - i);
-        int r = (sum * 10) % 11;
-        return r == 10 ? 0 : r;
+    public static boolean hasValidFormat(String raw) {
+        return digits(raw).length() == 11;
     }
 }

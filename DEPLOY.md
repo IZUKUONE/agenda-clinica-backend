@@ -12,6 +12,7 @@
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://HOST:5432/BANCO` (formato **JDBC**; o `postgres://...` que o provedor mostra precisa ser convertido) |
 | `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | usuário e senha do Postgres |
 | `APP_CORS_ALLOWED_ORIGINS` | `https://seu-front.vercel.app` (e seu domínio próprio, se houver) |
+| `APP_DATA_SECRET` | texto longo e aleatório (32+ caracteres). Protege os dados pessoais. **Guarde uma cópia**: se for perdido ou trocado, os dados já gravados não podem mais ser lidos |
 | `APP_SEED_DEMO_CATALOG` | `true` para manter os médicos de demonstração; `false` para banco só com dados reais |
 
 - Health check: `/api/health`.
@@ -47,6 +48,9 @@ docker run -d --restart unless-stopped -p 127.0.0.1:3000:3000 agenda-front
 - Agenda renovada automaticamente (diariamente e ao iniciar) até 30 dias à frente (`APP_SLOTS_AUTO_RENEW`, `APP_SLOTS_HORIZON_DAYS`).
 - `docker-compose.yml` local agora tem volume: os dados sobrevivem a `docker compose down` (só `down -v` apaga).
 - Rota `/api/health`.
+- Dados pessoais protegidos no banco: CPF só como hash (HMAC-SHA256, não dá para recuperar); nome, e-mail, telefone e nascimento criptografados (AES-256-GCM); e-mail também com hash para o login; token de sessão guardado como hash. Dados já existentes são convertidos sozinhos na primeira inicialização. Quem estava logado precisa entrar de novo.
+- CPF aceita qualquer número com 11 dígitos (não confere os dígitos verificadores).
+- Catálogo de demonstração com 24 profissionais nas 12 especialidades, com agendas variadas. Dermatologia fica sem nenhum horário, de propósito, como exemplo de busca sem resultado. Quem já tinha o banco recebe os novos médicos na próxima inicialização, sem apagar nada.
 
 ## Ainda não resolvido (decida antes de abrir para o público)
 - Não existe tela/rota de administração para cadastrar médicos e horários reais. Com `APP_SEED_DEMO_CATALOG=false` o banco começa sem médicos.

@@ -22,6 +22,8 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
     Optional<TimeSlot> findFirstByDoctorIdAndSlotDateGreaterThanEqualAndSlotTimeAndBookedFalseOrderBySlotDateAsc(
             Long doctorId, LocalDate date, LocalTime time);
 
+    List<TimeSlot> findByDoctorIdAndSlotDateBetween(Long doctorId, LocalDate from, LocalDate to);
+
     @Query("select max(s.slotDate) from TimeSlot s where s.doctor.id = :doctorId")
     LocalDate findLastSlotDate(@Param("doctorId") Long doctorId);
 

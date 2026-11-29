@@ -17,7 +17,12 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Slf4j
 @Component
@@ -57,12 +62,13 @@ public class SlotRenewalJob {
         for (Doctor doctor : doctors.findAll()) {
             LocalDate last = slots.findLastSlotDate(doctor.getId());
             if (last == null) continue;
-            List<LocalTime> times = slots.findDistinctSlotTimes(doctor.getId());
+            Map<DayOfWeek, Set<LocalTime>> week = weeklyPattern(doctor.getId(), last);
             LocalDate from = last.isBefore(today) ? today.plusDays(1) : last.plusDays(1);
             List<TimeSlot> novos = new ArrayList<>();
             for (LocalDate d = from; !d.isAfter(horizon); d = d.plusDays(1)) {
-                if (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) continue;
-                for (LocalTime t : times) novos.add(new TimeSlot(doctor, d, t));
+                for (LocalTime t : week.getOrDefault(d.getDayOfWeek(), Collections.<LocalTime>emptySet())) {
+                    novos.add(new TimeSlot(doctor, d, t));
+                }
             }
             if (!novos.isEmpty()) {
                 slots.saveAll(novos);
@@ -70,5 +76,13 @@ public class SlotRenewalJob {
             }
         }
         if (created > 0) log.info("Agenda renovada: {} novos horários até {}", created, horizon);
+    }
+
+    private Map<DayOfWeek, Set<LocalTime>> weeklyPattern(Long doctorId, LocalDate last) {
+        Map<DayOfWeek, Set<LocalTime>> week = new EnumMap<>(DayOfWeek.class);
+        for (TimeSlot s : slots.findByDoctorIdAndSlotDateBetween(doctorId, last.minusDays(13), last)) {
+            week.computeIfAbsent(s.getSlotDate().getDayOfWeek(), k -> new TreeSet<>()).add(s.getSlotTime());
+        }
+        return week;
     }
 }
