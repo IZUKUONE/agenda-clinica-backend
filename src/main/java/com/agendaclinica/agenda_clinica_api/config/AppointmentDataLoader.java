@@ -41,9 +41,9 @@ public class AppointmentDataLoader {
                     .collect(Collectors.toMap(ClinicUnit::getName, u -> u));
 
             Doctor marina = doctors.save(historicDoctor("Dra. Marina Souza", "CRM-PE 131.274",
-                    spec.get("Oftalmologia"), unitByName.get("Clínica Vida"), ins.get("Unimed")));
+                    spec.get("Oftalmologia"), unitByName.get("Hospital Unimed Petrolina"), ins.get("Unimed")));
             Doctor pedro = doctors.save(historicDoctor("Dr. Pedro Almeida", "CRM-PE 149.350",
-                    spec.get("Dermatologia"), unitByName.get("Centro Médico do Vale"), ins.get("Unimed")));
+                    spec.get("Dermatologia"), unitByName.get("HGU - Hospital Geral e Urgência"), ins.get("Unimed")));
 
             LocalDate today = LocalDate.now();
 

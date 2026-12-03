@@ -44,7 +44,7 @@ public class DoctorService {
                     .ifPresent(first -> {
                         List<TimeSlot> slots = slotRepository
                                 .findByDoctorIdAndSlotDateAndBookedFalseOrderBySlotTimeAsc(d.getId(), first.getSlotDate())
-                                .stream().limit(3).toList();
+                                .stream().limit(6).toList();
                         result.add(DoctorAvailabilityDTO.from(d, first.getSlotDate(), slots));
                     });
         }
